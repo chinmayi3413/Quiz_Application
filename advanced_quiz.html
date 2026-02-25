@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced Quiz App - Chinnu</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            color: white;
+        }
+
+        .container {
+            width: 50%;
+            margin: 50px auto;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        h1 { margin-bottom: 10px; }
+        
+        .question {
+            font-size: 20px;
+            margin: 20px 0;
+        }
+
+        .options button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .options button:hover {
+            background-color: #444;
+            color: white;
+        }
+
+        #nextBtn {
+            margin-top: 15px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .timer {
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Advanced Quiz App</h1>
+    <div class="timer">Time Left: <span id="time">30</span>s</div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <button id="nextBtn" onclick="nextQuestion()">Next</button>
+    <div class="result" id="result"></div>
+    <div class="result" id="highScore"></div>
+</div>
+<script>
+    const quizData = [
+    {
+        question: "What does HTML stand for?",
+        options: ["Hyper Text Markup Language", "High Tool ML", "Hyperlinks Text ML"],
+        correct: 0,
+        image: "https://cdn-icons-png.flaticon.com/512/732/732212.png"
+    },
+    {
+        question: "Which tag creates hyperlink?",
+        options: ["<a>", "<link>", "<href>"],
+        correct: 0,
+        image: "https://cdn-icons-png.flaticon.com/512/1055/1055687.png"
+    },
+    {
+        question: "Which tag inserts image?",
+        options: ["<img>", "<image>", "<pic>"],
+        correct: 0,
+        image: "https://cdn-icons-png.flaticon.com/512/337/337940.png"
+    },
+    {
+        question: "Largest heading tag?",
+        options: ["<h6>", "<h1>", "<head>"],
+        correct: 1,
+        image: "https://cdn-icons-png.flaticon.com/512/1828/1828884.png"
+    }
+];
+
+
+    let currentQuestion = 0;
+    let timeLeft = 30;
+    let timer;
+    let userAnswers = new Array(quizData.length).fill(null);
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const resultEl = document.getElementById("result");
+    const highScoreEl = document.getElementById("highScore");
+
+    // Create Previous button dynamically
+    const prevBtn = document.createElement("button");
+    prevBtn.innerText = "Previous";
+    prevBtn.onclick = previousQuestion;
+    prevBtn.style.marginRight = "10px";
+    document.querySelector(".container").appendChild(prevBtn);
+
+    function loadQuestion() {
+        const q = quizData[currentQuestion];
+        const oldImage = document.getElementById("questionImage");
+        if (oldImage) oldImage.remove();
+
+        const img = document.createElement("img");
+        img.src = q.image;
+        img.id = "questionImage";
+        img.style.width = "80px";
+        img.style.marginBottom = "10px";
+
+        questionEl.parentNode.insertBefore(img, questionEl);
+
+        questionEl.innerText = `Q${currentQuestion + 1}. ${q.question}`;
+        optionsEl.innerHTML = "";
+
+        q.options.forEach((option, index) => {
+            const btn = document.createElement("button");
+            btn.innerText = option;
+
+            // Highlight if previously selected
+            if (userAnswers[currentQuestion] === index) {
+                btn.style.backgroundColor = "#555";
+                btn.style.color = "white";
+            }
+
+            btn.onclick = () => selectAnswer(index);
+            optionsEl.appendChild(btn);
+        });
+
+        prevBtn.disabled = currentQuestion === 0;
+    }
+
+    function selectAnswer(index) {
+        userAnswers[currentQuestion] = index;
+        loadQuestion(); // refresh to show selected
+    }
+
+    function nextQuestion() {
+        if (currentQuestion < quizData.length - 1) {
+            currentQuestion++;
+            loadQuestion();
+        } else {
+            endQuiz();
+        }
+    }
+
+    function previousQuestion() {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            loadQuestion();
+        }
+    }
+
+    function calculateScore() {
+        let score = 0;
+        quizData.forEach((q, index) => {
+            if (userAnswers[index] === q.correct) {
+                score++;
+            }
+        });
+        return score;
+    }
+
+    function startTimer() {
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById("time").innerText = timeLeft;
+            if (timeLeft <= 0) {
+            clearInterval(timer);
+            alert("Time's up! The quiz will now close.");
+            window.close();
+            }
+
+        }, 1000);
+    }
+
+    function endQuiz() {
+        clearInterval(timer);
+        questionEl.innerHTML = "";
+        optionsEl.innerHTML = "";
+        prevBtn.style.display = "none";
+        document.getElementById("nextBtn").style.display = "none";
+
+        const score = calculateScore();
+        resultEl.innerText = "Your Score: " + score;
+
+        let highScore = localStorage.getItem("highScore") || 0;
+        if (score > highScore) {
+            localStorage.setItem("highScore", score);
+            highScore = score;
+        }
+
+        highScoreEl.innerText = "High Score: " + highScore;
+    }
+
+    loadQuestion();
+    startTimer();
+</script>
+</body>
+</html>
